@@ -84,11 +84,30 @@
       catch { window.prompt("复制知识点链接", url) }
     }
     const compact = matchMedia("(max-width:1080px)")
-    function placeButton() {
-      $(compact.matches ? "#mobile-action" : ".outline-panel").append($("#review"))
+    const readingButton = $("#reading-mode")
+    function syncLayout() {
+      const reading = root.classList.contains("reading-mode")
+      readingButton.setAttribute("aria-pressed", reading)
+      readingButton.title = reading ? "退出沉浸阅读 (Esc)" : "沉浸阅读"
+      readingButton.querySelector("span").textContent = reading ? "退出沉浸" : "沉浸阅读"
+      $(compact.matches || reading ? "#mobile-action" : ".outline-panel").append($("#review"))
     }
-    compact.onchange = placeButton
-    placeButton()
+    compact.onchange = syncLayout
+    readingButton.onclick = () => {
+      // Keep the current paragraph in view when the text reflows.
+      const top = $(".topbar").offsetHeight
+      const anchor = scrollY > 0 && [...$(".markdown").children].find(
+        block => block.getBoundingClientRect().bottom > top
+      )
+      const before = anchor && anchor.getBoundingClientRect().top
+      const reading = root.classList.toggle("reading-mode")
+      syncLayout()
+      if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before)
+      if (!reading) revealCurrent()
+      highlight()
+      persist("reading", reading ? "1" : "0")
+    }
+    syncLayout()
     const links = [...document.querySelectorAll(".outline-panel nav a")]
     const sections = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))))
     function highlight() {
@@ -166,7 +185,10 @@
       event.preventDefault()
       show(false)
     }
-    if (event.key === "Escape" && !$("#shade").hidden) drawer(false)
+    if (event.key === "Escape" && !modal.open && !event.repeat) {
+      if (!$("#shade").hidden) drawer(false)
+      else if (root.classList.contains("reading-mode")) $("#reading-mode").click()
+    }
     if (event.key === "Enter" && event.target === input && !event.isComposing) box.querySelector("a")?.click()
   })
 })()

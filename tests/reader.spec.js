@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test')
 
 // Run against a local server initialized with seed_notes.
-const address = 'http://127.0.0.1:8000/'
+const address = process.env.READER_TEST_URL || 'http://127.0.0.1:8000/'
 test.use({ channel: 'chrome', viewport: { width: 1440, height: 960 } })
 
 test('desktop reader and revisiting saved notes', async ({ page }) => {
@@ -48,4 +48,56 @@ test('mobile drawer and article widths', async ({ page }) => {
   await page.getByRole('link', {name:'事务隔离级别'}).click()
   await expect(page.locator('h1')).toHaveText('事务隔离级别')
   await expect(page.locator('#master')).toBeVisible()
+})
+
+test('immersive reading centers the article and restores navigation', async ({ page }) => {
+  await page.goto(address)
+  const toggle = page.getByRole('button', { name: '沉浸阅读' })
+  await page.locator('.outline-panel a').nth(2).click()
+  const section = page.locator('.markdown h2').nth(2)
+  await toggle.click()
+  await expect(section).toBeInViewport()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#sidebar')).toBeHidden()
+  await expect(page.locator('.outline-panel')).toBeHidden()
+  await expect(page.locator('#mobile-action #master')).toBeVisible()
+  const box = await page.locator('article').boundingBox()
+  expect(Math.abs(2 * box.x + box.width - page.viewportSize().width)).toBeLessThan(2)
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('.pager a').last().click()
+  await expect(page.locator('#sidebar')).toBeHidden()
+  await page.locator('#search').click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#finder')).toBeHidden()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#sidebar')).toBeVisible()
+  await expect(page.locator('.outline-panel #master')).toBeVisible()
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('immersive reading adapts to mobile and keeps the drawer available', async ({ page }) => {
+  await page.goto(address)
+  const toggle = page.locator('#reading-mode')
+  for (const width of [1161,1081,961,821,390,320]) {
+    await page.setViewportSize({width, height:800})
+    const search = await page.locator('#search').boundingBox()
+    const tools = await page.locator('.tools').boundingBox()
+    expect(search.x + search.width).toBeLessThanOrEqual(tools.x)
+  }
+  await toggle.click()
+  await expect(page.locator('.small-toc')).toBeHidden()
+  await page.locator('#menu').click()
+  await expect(page.locator('#sidebar')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#sidebar')).toBeHidden()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await page.setViewportSize({width:1280, height:800})
+  await expect(page.locator('#mobile-action #master')).toBeVisible()
+  await expect(page.locator('#sidebar')).toBeHidden()
+  await page.setViewportSize({width:390, height:800})
+  await toggle.click()
+  await expect(page.locator('.small-toc')).toBeVisible()
 })
