@@ -1,0 +1,15 @@
+{
+  "name": "pocket-book",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i ./assets/main.css -o ./handbook/static/handbook/app.css --minify",
+    "dev": "tailwindcss -i ./assets/main.css -o ./handbook/static/handbook/app.css --watch",
+    "test": "playwright test tests/reader.spec.js --timeout=12000"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/cli": "4.3.5",
+    "daisyui": "5.8.3",
+    "tailwindcss": "4.3.5"
+  }
+}

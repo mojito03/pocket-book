@@ -1,0 +1,16 @@
+{% for branch in branches %}
+<details {% if branch in path %}open{% endif %}>
+  <summary class="flex items-center">
+    <svg class="icon" aria-hidden="true"><use href="#i-{{ branch.icon }}"/></svg>
+    <span>{{ branch.name }}</span><svg class="icon right-icon" aria-hidden="true"><use href="#i-right"/></svg>
+  </summary>
+  <div class="entries">
+    {% for entry in branch.entries %}
+      <a href="{{ entry.get_absolute_url }}" class="entry flex items-center" data-id="{{ entry.pk }}" {% if entry.pk == note.pk %}aria-current="page"{% endif %}>
+        <svg class="icon file-icon" aria-hidden="true"><use href="#i-file"/></svg> <span>{{ entry.title }}</span><svg class="icon check-icon" aria-hidden="true"><use href="#i-check"/></svg>
+      </a>
+    {% endfor %}
+    {% include "handbook/tree.html" with branches=branch.branches %}
+  </div>
+</details>
+{% endfor %}

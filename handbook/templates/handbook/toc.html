@@ -1,0 +1,7 @@
+<ul>
+  {% for section in items %}
+    <li><a href="#{{ section.id }}">{{ section.name }}</a>
+      {% if section.children %}{% include 'handbook/toc.html' with items=section.children %}{% endif %}
+    </li>
+  {% endfor %}
+</ul>
