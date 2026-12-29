@@ -1,0 +1,33 @@
+# Only send files used by the two build stages.
+**
+!manage.py
+!requirements.txt
+!package.json
+!package-lock.json
+!entrypoint.sh
+!assets/
+!assets/**
+!config/
+!config/**
+!handbook/
+!handbook/**
+
+# Never copy local settings, data, credentials or generated CSS.
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
+**/*.env
+**/*.sqlite*
+**/*.db
+**/*.log
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/secrets/
+**/node_modules/
+config/local_settings.py
+config/settings_local.py
+config/secrets.py
+handbook/static/handbook/app.css
