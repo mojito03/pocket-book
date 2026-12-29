@@ -1,0 +1,115 @@
+[
+{
+  "model": "handbook.category",
+  "pk": 1,
+  "fields": {
+    "name": "Java 基础",
+    "parent": null,
+    "icon": "java",
+    "position": 0
+  }
+},
+{
+  "model": "handbook.category",
+  "pk": 2,
+  "fields": {
+    "name": "Java 并发",
+    "parent": null,
+    "icon": "layers",
+    "position": 10
+  }
+},
+{
+  "model": "handbook.category",
+  "pk": 3,
+  "fields": {
+    "name": "JVM",
+    "parent": null,
+    "icon": "cpu",
+    "position": 20
+  }
+},
+{
+  "model": "handbook.category",
+  "pk": 4,
+  "fields": {
+    "name": "Spring 框架",
+    "parent": null,
+    "icon": "leaf",
+    "position": 30
+  }
+},
+{
+  "model": "handbook.category",
+  "pk": 5,
+  "fields": {
+    "name": "MySQL",
+    "parent": null,
+    "icon": "database",
+    "position": 40
+  }
+},
+{
+  "model": "handbook.category",
+  "pk": 6,
+  "fields": {
+    "name": "Redis",
+    "parent": null,
+    "icon": "stack",
+    "position": 50
+  }
+},
+{
+  "model": "handbook.category",
+  "pk": 7,
+  "fields": {
+    "name": "计算机网络",
+    "parent": null,
+    "icon": "network",
+    "position": 60
+  }
+},
+{
+  "model": "handbook.category",
+  "pk": 8,
+  "fields": {
+    "name": "操作系统",
+    "parent": null,
+    "icon": "monitor",
+    "position": 70
+  }
+},
+{
+  "model": "handbook.category",
+  "pk": 9,
+  "fields": {
+    "name": "消息队列",
+    "parent": null,
+    "icon": "queue",
+    "position": 80
+  }
+},
+{
+  "model": "handbook.category",
+  "pk": 10,
+  "fields": {
+    "name": "分布式系统",
+    "parent": null,
+    "icon": "boxes",
+    "position": 90
+  }
+},
+{
+  "model": "handbook.note",
+  "pk": 22,
+  "fields": {
+    "category": 1,
+    "title": "JVM、JDK、JRE",
+    "body": "## JVM、JDK、JRE\r\n\r\n### JVM\r\n\r\nJVM中文叫Java虚拟机，专门用来运行Java程序的虚拟电脑，负责三件事情\r\n\r\n- 运行代码\r\n- 管理内存\r\n- 垃圾回收：自动回收不再使用的对象所占用的内存\r\n\r\n------\r\n\r\n一次编写，到处运行\r\n\r\n![image-20261229112156399](https://typora2025.oss-cn-beijing.aliyuncs.com/img/image-20261229112156399.png)\r\n\r\n------\r\n\r\n举例说明，给你下面一段代码。运行后，将会发生四步\r\n\r\n```java\r\npublic class Main {\r\n    public static void main(String[] args) {\r\n        String name = new String(\"张三\");\r\n        System.out.println(name);\r\n    }\r\n}\r\n```\r\n\r\n第一步，编译代码：通过Java编译器，将 `Main.java` 编译成 `Main.class` 字节码文件\r\n\r\n第二步，启动JVM：JVM将 `Main.class` 加载到内存中，找到 `main()` 方法并开始执行\r\n\r\n第三步，分配内存：执行到 `String name = new String(\"张三\");` ，JVM负责为新创建的对象分配内存空间\r\n\r\n第四步，执行代码；第五步，管理垃圾：当对象不再可达时，JVM中的垃圾回收器就回收它所占用的内存\r\n\r\n### 三者的区别\r\n\r\n| 名称 | 中文含义        | 作用                                           |\r\n| ---- | --------------- | ---------------------------------------------- |\r\n| JVM  | Java 虚拟机     | 执行 Java 字节码                               |\r\n| JRE  | Java 运行环境   | 提供运行 Java 程序所需的环境                   |\r\n| JDK  | Java 开发工具包 | 提供开发、编译、运行 Java 程序所需的工具和环境 |\r\n\r\n------\r\n\r\n组成关系\r\n\r\n- JRE=JVM+运行所需的类库\r\n- JDK=JRE+开发工具\r\n\r\n![image-20261229112952447](https://typora2025.oss-cn-beijing.aliyuncs.com/img/image-20261229112952447.png)",
+    "tags": "JVM,JDK,JRE",
+    "position": 0,
+    "published": true,
+    "updated_at": "2026-12-29T03:36:56.872Z"
+  }
+}
+]

@@ -192,3 +192,42 @@ location / {
 ```
 
 用系统服务托管 Waitress 并设置启动目录、环境变量和重启策略。上线后检查首页、后台登录、搜索和 /static/handbook/app.css。定期使用 SQLite 在线备份或停服后备份数据库，并测试恢复。多实例或高并发写入时需要另行配置共享数据库。
+
+
+# 数据集
+
+## 本地导出
+
+```python -X utf8 manage.py dumpdata handbook --indent 2 --output handbook_data.json```
+
+云端文件没权限
+
+```
+chown 10001:10001 /data/handbook_data.json
+chmod 600 /data/handbook_data.json
+```
+
+然后，云端导入数据
+
+```
+/app/entrypoint.sh python manage.py loaddata /data/handbook_data.json
+```
+
+## 云端备份
+
+云端数据库位于：/data/db.sqlite3
+
+```
+/app/entrypoint.sh python -X utf8 manage.py dumpdata handbook --indent 2 --output /data/handbook_backup_$(date +%Y%m%d_%H%M%S).json
+```
+
+这样就能
+
+```
+/data/
+├── db.sqlite3
+├── handbook_backup_20261229_100000.json
+├── handbook_backup_20261230_153000.json
+└── handbook_backup_20261231_180000.json
+```
+
