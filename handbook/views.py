@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_safe
 
 from .markdown import render_note
-from .models import Category, Note
+from .models import Category, HomePage, Note
 
 
 def navigation():
@@ -37,9 +37,12 @@ def navigation():
 @require_safe
 def read(request, pk=None):
     roots, nodes, ordered = navigation()
-    if pk is None and not ordered:
-        return render(request, "handbook/read.html")
-    note = get_object_or_404(Note, published=True, pk=ordered[0].pk if pk is None else pk)
+    if pk is None:
+        if not ordered:
+            return render(request, "handbook/read.html")
+        preferred = HomePage.objects.values_list("note_id", flat=True).first()
+        pk = next((item.pk for item in ordered if item.pk == preferred), ordered[0].pk)
+    note = get_object_or_404(Note, published=True, pk=pk)
     index = ordered.index(note)
     path = []
     category = nodes[note.category_id]

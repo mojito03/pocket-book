@@ -69,3 +69,21 @@ class Note(models.Model):
     @property
     def tag_list(self):
         return [tag.strip() for tag in self.tags.replace("，", ",").split(",") if tag.strip()]
+
+
+class HomePage(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    # A missing or deleted note is a valid preference with a public fallback.
+    note_id = models.PositiveBigIntegerField(
+        "默认知识点 ID", blank=True, null=True,
+        help_text="例如 /notes/23/ 填 23。留空、文章不存在或未发布时，显示目录中第一篇已发布的知识点。",
+    )
+
+    class Meta:
+        verbose_name = verbose_name_plural = "默认起始页"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(id=1), name="handbook_single_homepage"),
+        ]
+
+    def __str__(self):
+        return "全站默认起始页"

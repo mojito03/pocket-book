@@ -8,7 +8,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .markdown import render_note
-from .models import Category, Note
+from .models import Category, HomePage, Note
 from .views import navigation
 
 
@@ -65,6 +65,63 @@ class ReaderTests(TestCase):
             self.assertIn(present, data["html"])
         for blocked in ["<script", "onerror", "javascript:"]:
             self.assertNotIn(blocked, data["html"])
+
+
+class HomePageTests(TestCase):
+    def setUp(self):
+        self.home = HomePage.objects.get()
+        chapter = Category.objects.create(name="数据库")
+        self.target = Note.objects.create(
+            id=23, category=chapter, title="事务", body="隔离级别", position=10,
+        )
+        self.first = Note.objects.create(
+            id=42, category=chapter, title="索引", body="索引结构", position=1,
+        )
+
+    def test_admin_sets_and_clears_homepage(self):
+        url = reverse("admin:handbook_homepage_changelist")
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(get_user_model().objects.create_superuser("editor"))
+        self.assertContains(self.client.get(url), 'name="form-0-note_id"')
+        self.assertEqual(self.client.get(reverse("admin:handbook_homepage_add")).status_code, 403)
+        self.assertEqual(self.client.get("/").context["note"], self.first)
+        data = {
+            "form-TOTAL_FORMS": "1", "form-INITIAL_FORMS": "1",
+            "form-0-id": str(self.home.pk), "_save": "保存",
+        }
+        for value, expected in [("23", self.target), ("2", self.first), ("", self.first)]:
+            with self.subTest(value=value):
+                data["form-0-note_id"] = value
+                self.assertRedirects(self.client.post(url, data), url)
+                self.home.refresh_from_db()
+                self.assertEqual(self.home.note_id, int(value) if value else None)
+                self.assertEqual(self.client.get("/").context["note"], expected)
+
+    def test_home_preserves_order_and_direct_links(self):
+        self.home.note_id = 23
+        self.home.save()
+        response = self.client.get("/")
+        self.assertContains(response, "<h1>事务</h1>")
+        self.assertEqual(response.context["previous"], self.first)
+        self.assertIsNone(response.context["following"])
+        self.assertEqual(self.client.get("/notes/42/").context["note"], self.first)
+        self.assertEqual(self.client.get("/notes/2/").status_code, 404)
+        self.assertEqual(self.client.get("/").context["note"], self.target)
+
+    def test_unpublished_deleted_and_empty_book(self):
+        self.home.note_id = 23
+        self.home.save()
+        self.target.published = False
+        self.target.save()
+        self.assertEqual(self.client.get("/").context["note"], self.first)
+        self.assertEqual(self.client.get("/notes/23/").status_code, 404)
+        self.target.published = True
+        self.target.save()
+        self.assertEqual(self.client.get("/").context["note"], self.target)
+        self.target.delete()
+        self.assertEqual(self.client.get("/").context["note"], self.first)
+        self.first.delete()
+        self.assertContains(self.client.get("/"), "开始写第一篇笔记")
 
 
 class ManagementTests(TestCase):

@@ -33,11 +33,17 @@ python manage.py createsuperuser
 python manage.py runserver 127.0.0.1:8000
 ```
 
-- [阅读首页](http://127.0.0.1:8000/) 打开目录顺序中的第一篇已发布文章。通过右上角复制链接可得到文章的固定地址。
+- [阅读首页](http://127.0.0.1:8000/) 打开后台指定的知识点，未指定或不可用时显示目录中第一篇已发布文章。通过右上角复制链接可得到文章的固定地址。
 - [管理后台](http://127.0.0.1:8000/admin/) 使用自己创建的账号登录。项目不附带账号或预设密码。
 - `seed_notes` 可选，仅在没有任何分类时导入 10 类、20 篇示例。准备从空白手册开始时跳过该命令。如果已经有本地数据库，先备份，迁移会沿用原数据。
 - 首次迁移文件已附带。修改 models.py 后才需要运行 `python manage.py makemigrations handbook`，检查新迁移再运行 `python manage.py migrate`。日常编辑文章无需迁移。
 - 下文的 `python` 指已激活虚拟环境中的解释器。在 Windows 上也可以继续使用 `.\.venv\Scripts\python.exe`。
+
+## 设置默认起始页
+
+在后台的“知识点”列表查看 ID，进入[默认起始页](http://127.0.0.1:8000/admin/handbook/homepage/)，在“默认知识点 ID”栏填写数字并保存。例如希望首页展示 `/notes/23/`，填 `23` 即可。
+
+设置对所有读者生效，首页地址保持 `/`。留空、编号不存在或目标未发布时，按目录顺序展示第一篇已发布的文章。没有已发布文章时显示空库引导。直接访问文章链接仍显示对应文章，浏览其他文章不会修改这项设置。
 
 ## 维护内容
 
@@ -70,7 +76,8 @@ def cache_key(user_id):
 
 | 地址 | 功能 |
 | --- | --- |
-| `/` | 第一篇公开笔记或空库引导 |
+| `/` | 默认起始页、第一篇公开笔记或空库引导 |
+| `/admin/handbook/homepage/` | 修改全站默认起始页 |
 | `/notes/<id>/` | 公开知识点，未发布或不存在时返回 404 |
 | `/search/?q=Redis` | GET 查询标题、正文、标签和直属分类，最多返回 50 条匹配的标题、链接与分类 |
 | `/admin/handbook/category/` | 分类列表及增删改查 |
@@ -112,7 +119,8 @@ pocket-book/
 │   │       └── seed_notes.py
 │   ├── migrations/
 │   │   ├── __init__.py
-│   │   └── 0001_initial.py
+│   │   ├── 0001_initial.py
+│   │   └── 0002_homepage.py
 │   ├── templates/handbook/
 │   │   ├── read.html           # 阅读页、搜索和收藏弹窗
 │   │   ├── tree.html           # 递归侧栏
@@ -197,6 +205,8 @@ location / {
 # 数据集
 
 ## 本地导出
+
+`dumpdata handbook` 包含默认起始页设置。只想同步分类和知识点、保留云端起始页时，将导出命令中的 `dumpdata handbook` 换成 `dumpdata handbook.category handbook.note`。
 
 ```python -X utf8 manage.py dumpdata handbook --indent 2 --output handbook_data.json```
 
