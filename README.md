@@ -1,31 +1,10 @@
-# 后端口袋书
-
-Django 渲染的中文后端复习手册。左侧树状目录切换文章，右侧从 Markdown 二、三级标题生成本文目录。手机使用抽屉导航和折叠的本文目录。页面提供关键字搜索、上一篇与下一篇、收藏、学习进度、深色模式和复制链接。
-
-![桌面阅读页](docs/desktop.png)
-
-[查看手机阅读页](docs/mobile.png)
+# 口袋书
 
 ## 首次启动
-
-已用 Python 3.12、Node.js 24 和本机 Chrome 测试。已包含编译后的 CSS，只阅读、编辑内容和启动服务时可以只装 Python。以下命令都在包含 manage.py 的目录执行。
-
-### Windows PowerShell
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py seed_notes
-.\.venv\Scripts\python.exe manage.py createsuperuser
-.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
-```
 
 ### macOS / Linux
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
 python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_notes
@@ -38,12 +17,6 @@ python manage.py runserver 127.0.0.1:8000
 - `seed_notes` 可选，仅在没有任何分类时导入 10 类、20 篇示例。准备从空白手册开始时跳过该命令。如果已经有本地数据库，先备份，迁移会沿用原数据。
 - 首次迁移文件已附带。修改 models.py 后才需要运行 `python manage.py makemigrations handbook`，检查新迁移再运行 `python manage.py migrate`。日常编辑文章无需迁移。
 - 下文的 `python` 指已激活虚拟环境中的解释器。在 Windows 上也可以继续使用 `.\.venv\Scripts\python.exe`。
-
-## 设置默认起始页
-
-在后台的“知识点”列表查看 ID，进入[默认起始页](http://127.0.0.1:8000/admin/handbook/homepage/)，在“默认知识点 ID”栏填写数字并保存。例如希望首页展示 `/notes/23/`，填 `23` 即可。
-
-设置对所有读者生效，首页地址保持 `/`。留空、编号不存在或目标未发布时，按目录顺序展示第一篇已发布的文章。没有已发布文章时显示空库引导。直接访问文章链接仍显示对应文章，浏览其他文章不会修改这项设置。
 
 ## 维护内容
 
